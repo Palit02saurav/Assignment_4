@@ -595,3 +595,28 @@ button.ghost {
 .star.active {
   color: gold;
 }
+
+.course-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.course-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.filter-box-inline {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  margin-left: auto;
+  align-items: center;
+}
+
+.filter-box-inline input,
+.filter-box-inline select {
+  padding: 6px;
+}
