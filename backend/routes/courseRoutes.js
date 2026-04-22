@@ -7,6 +7,8 @@ router.post("/add-course", authMiddleware, addCourse);
 router.put("/update-course/:id", authMiddleware, updateCourse);
 router.delete("/delete-course/:id", authMiddleware, deleteCourse);
 router.get("/courses", getCourses);
+
+
 router.get("/course/:id", (req, res) => {
   const id = req.params.id;
   courseModel.getCourseById(id, (err, result) => {

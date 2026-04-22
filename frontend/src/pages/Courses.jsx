@@ -3,6 +3,8 @@ import axios from "axios";
 import Header from "../components/header";
 import "../App.css";
 import { useNavigate } from "react-router-dom";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 function Course() {
   const [courses, setCourses] = useState([]);
@@ -44,14 +46,13 @@ function Course() {
     }
   };
 
-
-
-
   const hasFilter = minPrice !== "" || maxPrice !== "" || rating !== "" || payment !== "";
+
   const filteredCourses = courses.filter((c) => {
-    const matchesSearch = `${c.name} ${c.code} ${c.teacher}`  
+    const matchesSearch = `${c.name} ${c.code} ${c.teacher}`
       .toLowerCase()
       .includes(search.toLowerCase());
+
     const price =
       c.payment === "Free"
         ? 0
@@ -76,6 +77,56 @@ function Course() {
 
   const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
 
+  const exportToExcel = () => {
+    const dataToExport = currentCourses.map((c) => ({
+      "Course Name": c.name,
+      "Course Code": c.code,
+      "Type": c.type,
+      "Teacher": c.teacher,
+      "Duration": c.duration,
+      "Payment": c.payment,
+      "Rating": c.rating
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Courses");
+
+    const excelBuffer = XLSX.write(workbook, {
+      bookType: "xlsx",
+      type: "array"
+    });
+
+    const blob = new Blob([excelBuffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+
+    saveAs(blob, "Courses.xlsx");
+  };
+
+  const handleImportClick = () => {
+    document.getElementById("fileInput").click();
+  };
+
+  const handleImport = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const res = await axios.post("http://localhost:5000/import-courses", formData);
+      if (res.status === 200) {
+        alert("File uploaded successfully");
+        navigate("/imported-data");
+      }
+    } catch (err) {
+      console.log(err);
+      alert("Import failed");
+    }
+  };
+
   return (
     <div className="home-container">
       <Header />
@@ -87,8 +138,15 @@ function Course() {
           <div className="course-actions">
             <button onClick={() => navigate("/add-course")}>Add Course</button>
             <button onClick={() => setShowFilter(!showFilter)}>Filter</button>
-            <button>Import</button>
-            <button>Export</button>
+            <button onClick={handleImportClick}>Import</button>
+            <button onClick={exportToExcel}>Export</button>
+            <input
+              id="fileInput"
+              type="file"
+              accept=".xlsx, .xls"
+              onChange={handleImport}
+              style={{ display: "none" }}
+            />
           </div>
 
           {showFilter && (
@@ -99,21 +157,18 @@ function Course() {
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
               />
-
               <input
                 type="number"
                 placeholder="Max Price"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
               />
-
               <input
                 type="number"
                 placeholder="Rating"
                 value={rating}
                 onChange={(e) => setRating(e.target.value)}
               />
-
               <select
                 value={payment}
                 onChange={(e) => setPayment(e.target.value)}
@@ -125,7 +180,6 @@ function Course() {
                 <option value="₹4999">₹4999</option>
                 <option value="₹9999">₹9999</option>
               </select>
-
               <button
                 onClick={() => {
                   setMinPrice("");
@@ -141,15 +195,16 @@ function Course() {
         </div>
       </div>
 
+
       <div className="main-layout">
         <div className="sidebar">
           <ul>
             <li onClick={() => navigate("/home")}>Dashboard</li>
             <li onClick={() => navigate("/courses")}>Courses</li>
-            <li>Students</li>
-            <li>Settings</li>
+            <li onClick={() => navigate("/imported-data")}>Imported Courses</li>
           </ul>
         </div>
+
 
         <div className="content">
           <input
@@ -174,9 +229,8 @@ function Course() {
                     <p><b>Code:</b> {c.code}</p>
                     <p><b>Type:</b> {c.type}</p>
                     <p><b>Teacher:</b> {c.teacher}</p>
-                    <p><b>Duration:</b> {c.duration}</p>s
+                    <p><b>Duration:</b> {c.duration}</p>
                     <p><b>Payment:</b> {c.payment}</p>
-                    <p><b>Price:</b> {c.payment}</p>
                     <p><b>Rating:</b> {c.rating || 0} / 5</p>
 
                     <div className="stars">

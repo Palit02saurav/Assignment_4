@@ -3,34 +3,34 @@ import "../../App.css";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
+
 const Login = () => {
 
   const navigate = useNavigate();
-
   const [isActive, setIsActive] = useState(false);
-
   const [signupData, setSignupData] = useState({
     name: "",
     email: "",
     password: "",
   });
-
   const [loginData, setLoginData] = useState({
     email: "",
     password: "",
   });
 
+
   const handleSignupChange = (e) => {
     setSignupData({ ...signupData, [e.target.name]: e.target.value });
   };
+
 
   const handleLoginChange = (e) => {
     setLoginData({ ...loginData, [e.target.name]: e.target.value });
   };
 
+
   const handleSignup = async (e) => {
     e.preventDefault();
-
     try {
       const res = await axios.post("http://localhost:5000/signup", signupData);
       alert(res.data.message);
@@ -43,30 +43,28 @@ const Login = () => {
     }
   };
 
+
   const handleLogin = async (e) => {
     e.preventDefault();
-
     try {
       const res = await axios.post("http://localhost:5000/login", loginData);
-
       const token = res.data.token;
-
       if (token) {
         localStorage.setItem("token", token);
         navigate("/home");
       } else {
         alert("Invalid data");
       }
-
-    } catch (err) {
+    } 
+    catch (err) {
       console.log(err);
       alert("Login error");
     }
   };
 
+
   return (
     <div className={`container ${isActive ? "right-panel-active" : ""}`}>
-
       <div className="form-container sign-up-container">
         <form onSubmit={handleSignup}>
           <h1>Create Account</h1>
@@ -77,6 +75,7 @@ const Login = () => {
         </form>
       </div>
 
+
       <div className="form-container sign-in-container">
         <form onSubmit={handleLogin}>
           <h1>Sign in</h1>
@@ -85,6 +84,7 @@ const Login = () => {
           <button type="submit">Sign In</button>
         </form>
       </div>
+
 
       <div className="overlay-container">
         <div className="overlay">

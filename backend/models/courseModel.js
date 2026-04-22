@@ -12,12 +12,12 @@ const createCourseTable = () => {
     payment VARCHAR(50),
     rating INT DEFAULT 0
   )`;
-
   db.query(sql, (err) => {
     if (err) console.log(err);
     else console.log("Course table ready");
   });
 };
+
 
 const addCourse = (course, callback) => {
   const sql = `
@@ -30,22 +30,24 @@ const addCourse = (course, callback) => {
   );
 };
 
+
 const getCourses = (callback) => {
   const sql = "SELECT * FROM courses";
   db.query(sql, callback);
 };
+
 
 const getCourseById = (id, callback) => {
   const sql = "SELECT * FROM courses WHERE id=?";
   db.query(sql, [id], callback);
 };
 
+
 const updateCourse = (id, data, callback) => {
   const sql = `
   UPDATE courses 
   SET name=?, code=?, type=?, teacher=?, duration=?, payment=?, rating=? 
   WHERE id=?`;
-
   db.query(
     sql,
     [data.name,data.code,data.type,data.teacher,data.duration,data.payment,data.rating || 0,id],
@@ -53,16 +55,10 @@ const updateCourse = (id, data, callback) => {
   );
 };
 
+
 const deleteCourse = (id, callback) => {
   const sql = "DELETE FROM courses WHERE id=?";
   db.query(sql, [id], callback);
 };
 
-module.exports = {
-  createCourseTable,
-  addCourse,
-  getCourses,
-  getCourseById,
-  updateCourse,
-  deleteCourse
-};
+module.exports = {createCourseTable,addCourse,getCourses,getCourseById,updateCourse,deleteCourse};

@@ -4,10 +4,10 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import one from "../components/images/one.png";
 
-function AddCourse() {
+function AddCourse() 
+{
 
   const navigate = useNavigate();
-
   const [course, setCourse] = useState({
     name: "",
     code: "",
@@ -18,13 +18,14 @@ function AddCourse() {
     rating: 0
   });
 
+
   const handleChange = (e) => {
     setCourse({ ...course, [e.target.name]: e.target.value });
   };
 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     if (!course.name ||!course.code ||!course.type ||!course.teacher ||!course.duration ||!course.payment) 
       {
       alert("Please fill all fields");
@@ -32,7 +33,6 @@ function AddCourse() {
     }
     try {
       const token = localStorage.getItem("token");
-
       const res = await axios.post(
         "http://localhost:5000/add-course",
         course,
@@ -42,22 +42,21 @@ function AddCourse() {
           }
         }
       );
-
       alert(res.data.message);
       navigate("/courses");
-
-    } catch (err) {
+    } 
+    catch (err) {
       console.log(err.response?.data || err);
       alert("Error adding course");
     }
   };
+
 
   return (
     <div className="addcourse-wrapper">
       <div className="addcourse-card">
         <div className="form-section">
           <button className="back-btn" onClick={() => navigate("/courses")}> ← Back </button>
-
           <h2>Add New Course</h2>
 
           <label>Course Name</label>
@@ -69,6 +68,7 @@ function AddCourse() {
             <option value="JavaScript">JavaScript</option>
             <option value="React">React</option>
           </select>
+
 
           <label>Course Code</label>
           <select name="code" onChange={handleChange} defaultValue="">
@@ -142,19 +142,14 @@ function AddCourse() {
               </span>
             ))}
           </div>
-
           <p>Rating: {course.rating} / 5</p>
-
           <button type="button" className="submit-btn" onClick={handleSubmit}>
             Add Course
           </button>
-
         </div>
-
         <div className="image-section">
           <img src={one} alt="course" />
         </div>
-
       </div>
     </div>
   );

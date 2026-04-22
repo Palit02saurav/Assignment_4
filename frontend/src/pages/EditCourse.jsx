@@ -8,7 +8,6 @@ function EditCourse() {
 
   const navigate = useNavigate();
   const { id } = useParams();
-
   const [course, setCourse] = useState({
     name: "",
     code: "",
@@ -19,36 +18,37 @@ function EditCourse() {
     rating: 0
   });
 
+
   useEffect(() => {
     fetchCourse();
   }, []);
 
+
   const fetchCourse = async () => {
     try {
       const token = localStorage.getItem("token");
-
       const res = await axios.get(`http://localhost:5000/course/${id}`, {
         headers: {
           Authorization: token
         }
       });
-
       setCourse(res.data);
-    } catch (err) {
+    } 
+    catch (err) {
       console.log(err);
     }
   };
+
 
   const handleChange = (e) => {
     setCourse({ ...course, [e.target.name]: e.target.value });
   };
 
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     try {
       const token = localStorage.getItem("token");
-
       await axios.put(
         `http://localhost:5000/update-course/${id}`,
         course,
@@ -58,22 +58,18 @@ function EditCourse() {
           }
         }
       );
-
       navigate("/courses");
     } catch (err) {
       console.log(err);
     }
   };
 
+
   return (
     <div className="addcourse-wrapper">
-
       <div className="addcourse-card">
-
         <div className="form-section">
-
           <button className="back-btn" onClick={() => navigate("/courses")}>← Back</button>
-
           <h2>Edit Course</h2>
 
           <label>Course Name</label>
@@ -85,6 +81,7 @@ function EditCourse() {
             <option>React</option>
           </select>
 
+
           <label>Course Code</label>
           <select name="code" value={course.code} onChange={handleChange}>
             <option>CS101</option>
@@ -94,6 +91,7 @@ function EditCourse() {
             <option>CS105</option>
           </select>
 
+
           <label>Course Type</label>
           <select name="type" value={course.type} onChange={handleChange}>
             <option>Programming</option>
@@ -102,6 +100,7 @@ function EditCourse() {
             <option>AI/ML</option>
             <option>Cyber Security</option>
           </select>
+
 
           <div className="row">
             <div>
@@ -115,6 +114,7 @@ function EditCourse() {
               </select>
             </div>
 
+
             <div>
               <label>Duration</label>
               <select name="duration" value={course.duration} onChange={handleChange}>
@@ -127,6 +127,7 @@ function EditCourse() {
             </div>
           </div>
 
+
           <label>Payment</label>
           <select name="payment" value={course.payment} onChange={handleChange}>
             <option>Free</option>
@@ -135,6 +136,7 @@ function EditCourse() {
             <option>₹4999</option>
             <option>₹9999</option>
           </select>
+
 
           <label>Rating</label>
           <div>
@@ -148,20 +150,19 @@ function EditCourse() {
             ))}
           </div>
 
+
           <p>Rating: {course.rating} / 5</p>
+
 
           <button type="button" className="submit-btn" onClick={handleSubmit}>
             Update Course
           </button>
-
         </div>
 
         <div className="image-section">
           <img src={one} alt="course" />
         </div>
-
       </div>
-
     </div>
   );
 }

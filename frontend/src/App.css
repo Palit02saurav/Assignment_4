@@ -620,3 +620,24 @@ button.ghost {
 .filter-box-inline select {
   padding: 6px;
 }
+.course-actions button,
+.import-btn {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background: #f5f5f5;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.course-actions button:hover,
+.import-btn:hover {
+  background: #e6e6e6;
+}
+
+.import-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

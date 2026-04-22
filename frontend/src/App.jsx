@@ -4,6 +4,7 @@ import Home from "./pages/home";
 import AddCourse from "./pages/AddCourse";
 import Course from "./pages/Courses";
 import EditCourse from "./pages/EditCourse";
+import Imported from "./pages/Imported";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
       <Route path="/add-course" element={<AddCourse />} />
       <Route path="/courses" element={<Course />} />
       <Route path="/edit-course/:id" element={<EditCourse />} />
+      <Route path="/imported-data" element={<Imported />} />
     </Routes>
   );
 }
