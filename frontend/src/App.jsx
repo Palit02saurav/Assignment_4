@@ -1,0 +1,20 @@
+import { Routes, Route } from "react-router-dom";
+import Login from "./pages/login/login";
+import Home from "./pages/home";
+import AddCourse from "./pages/AddCourse";
+import Course from "./pages/Courses";
+import EditCourse from "./pages/EditCourse";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Login />} />
+      <Route path="/home" element={<Home />} />
+      <Route path="/add-course" element={<AddCourse />} />
+      <Route path="/courses" element={<Course />} />
+      <Route path="/edit-course/:id" element={<EditCourse />} />
+    </Routes>
+  );
+}
+
+export default App;
