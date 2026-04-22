@@ -1,17 +1,27 @@
+# =========================
 # Dependencies
+# =========================
 node_modules/
 
+# =========================
 # Environment variables
+# =========================
 .env
 .env.*
+!.env.example
 
+# =========================
 # Build outputs
+# =========================
 dist/
 build/
 out/
 .next/
+.vercel/
 
+# =========================
 # Logs
+# =========================
 logs/
 *.log
 npm-debug.log*
@@ -19,22 +29,38 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# =========================
 # OS files
+# =========================
 .DS_Store
 Thumbs.db
 
+# =========================
 # Editor / IDE
+# =========================
 .vscode/
 .idea/
 
+# =========================
 # Cache / temp
+# =========================
 .cache/
 .tmp/
 .temp/
 
-# Optional: coverage reports
+# =========================
+# Testing
+# =========================
 coverage/
 
-# Optional: lock files (keep if needed)
+# =========================
+# Misc
+# =========================
+*.local
+
+# =========================
+# Lock files (IMPORTANT)
+# =========================
+# DO NOT ignore these (recommended to keep)
 # package-lock.json
 # yarn.lock
