@@ -47,11 +47,9 @@ function Course() {
 
 
 
-  const hasFilter =
-    minPrice !== "" || maxPrice !== "" || rating !== "" || payment !== "";
-
+  const hasFilter = minPrice !== "" || maxPrice !== "" || rating !== "" || payment !== "";
   const filteredCourses = courses.filter((c) => {
-    const matchesSearch = `${c.name} ${c.code} ${c.teacher}`
+    const matchesSearch = `${c.name} ${c.code} ${c.teacher}`  
       .toLowerCase()
       .includes(search.toLowerCase());
     const price =
@@ -82,7 +80,6 @@ function Course() {
     <div className="home-container">
       <Header />
 
-      {/* HEADER */}
       <div className="course-header">
         <h2 className="dashboard-title">All Courses</h2>
 
@@ -112,7 +109,7 @@ function Course() {
 
               <input
                 type="number"
-                placeholder="Rating (1-5)"
+                placeholder="Rating"
                 value={rating}
                 onChange={(e) => setRating(e.target.value)}
               />
@@ -177,12 +174,9 @@ function Course() {
                     <p><b>Code:</b> {c.code}</p>
                     <p><b>Type:</b> {c.type}</p>
                     <p><b>Teacher:</b> {c.teacher}</p>
-                    <p><b>Duration:</b> {c.duration}</p>
-
-                    {/* ✅ FIXED */}
+                    <p><b>Duration:</b> {c.duration}</p>s
                     <p><b>Payment:</b> {c.payment}</p>
                     <p><b>Price:</b> {c.payment}</p>
-
                     <p><b>Rating:</b> {c.rating || 0} / 5</p>
 
                     <div className="stars">
