@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import Login from "./pages/login/login";
-import Home from "./pages/home";
+import Home from "./pages/Home";
 import AddCourse from "./pages/AddCourse";
 import Course from "./pages/Courses";
 import EditCourse from "./pages/EditCourse";

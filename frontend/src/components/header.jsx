@@ -17,10 +17,10 @@ const Header = () => {
         <img src={logo} alt="logo" className="logo" />
       </div>
 
-      <div className="header-center">
-        <input type="text" placeholder="Search..." />
-        <button className="search-btn">Search</button>
+      <div className="name">
+        <h1>Course Management System</h1>
       </div>
+
 
       <div className="header-right">
         <button onClick={handleLogout}>Logout</button>

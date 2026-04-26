@@ -21,11 +21,20 @@ const createCourseTable = () => {
 
 const addCourse = (course, callback) => {
   const sql = `
-  INSERT INTO courses (name, code, type, teacher, duration, payment, rating)
+  INSERT INTO courses
+  (name, code, type, teacher, duration, payment, rating)
   VALUES (?, ?, ?, ?, ?, ?, ?)`;
   db.query(
     sql,
-    [course.name,course.code,course.type,course.teacher,course.duration,course.payment,course.rating || 0],
+    [
+      course.name,
+      course.code,
+      course.type,
+      course.teacher,
+      course.duration,
+      course.payment,
+      course.rating || 0
+    ],
     callback
   );
 };
@@ -38,27 +47,58 @@ const getCourses = (callback) => {
 
 
 const getCourseById = (id, callback) => {
-  const sql = "SELECT * FROM courses WHERE id=?";
+  const sql = "SELECT * FROM courses WHERE id = ?";
   db.query(sql, [id], callback);
 };
 
 
 const updateCourse = (id, data, callback) => {
   const sql = `
-  UPDATE courses 
-  SET name=?, code=?, type=?, teacher=?, duration=?, payment=?, rating=? 
-  WHERE id=?`;
+  UPDATE courses
+  SET
+    name = ?,
+    code = ?,
+    type = ?,
+    teacher = ?,
+    duration = ?,
+    payment = ?,
+    rating = ?
+  WHERE id = ?`;
   db.query(
     sql,
-    [data.name,data.code,data.type,data.teacher,data.duration,data.payment,data.rating || 0,id],
+    [
+      data.name,
+      data.code,
+      data.type,
+      data.teacher,
+      data.duration,
+      data.payment,
+      data.rating || 0,
+      id
+    ],
     callback
   );
 };
 
 
 const deleteCourse = (id, callback) => {
-  const sql = "DELETE FROM courses WHERE id=?";
+  const sql = "DELETE FROM courses WHERE id = ?";
   db.query(sql, [id], callback);
 };
 
-module.exports = {createCourseTable,addCourse,getCourses,getCourseById,updateCourse,deleteCourse};
+
+const checkCourseByName = (name, callback) => {
+  const sql = "SELECT * FROM courses WHERE name = ?";
+  db.query(sql, [name], callback);
+};  
+
+
+module.exports = {
+  createCourseTable,
+  addCourse,
+  getCourses,
+  getCourseById,
+  updateCourse,
+  deleteCourse,
+  checkCourseByName
+};

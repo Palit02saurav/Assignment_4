@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import Header from "../components/header";
+import Sidebar from "../components/sidebar";
 import "../App.css";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
@@ -10,13 +11,14 @@ function Course() {
   const [courses, setCourses] = useState([]);
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-
   const [showFilter, setShowFilter] = useState(false);
+  const [orderBy, setOrderBy] = useState("");
 
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [rating, setRating] = useState("");
   const [payment, setPayment] = useState("");
+  const [category, setCategory] = useState("");
 
   const coursesPerPage = 8;
   const navigate = useNavigate();
@@ -37,68 +39,129 @@ function Course() {
   const handleDelete = async (id) => {
     try {
       const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/delete-course/${id}`, {
-        headers: { Authorization: token }
-      });
+
+      await axios.delete(
+        `http://localhost:5000/delete-course/${id}`,
+        {
+          headers: {
+            Authorization: token
+          }
+        }
+      );
+
+      alert("Course Deleted Successfully");
       fetchCourses();
     } catch (err) {
       console.log(err);
+      alert("Error deleting course");
     }
   };
 
-  const hasFilter = minPrice !== "" || maxPrice !== "" || rating !== "" || payment !== "";
+  const hasFilter =
+    minPrice !== "" ||
+    maxPrice !== "" ||
+    rating !== "" ||
+    payment !== "" ||
+    category !== "";
 
-  const filteredCourses = courses.filter((c) => {
-    const matchesSearch = `${c.name} ${c.code} ${c.teacher}`
-      .toLowerCase()
-      .includes(search.toLowerCase());
+  const filteredCourses = courses
+    .filter((c) => {
+      const matchesSearch = `${c.name} ${c.code} ${c.teacher}`
+        .toLowerCase()
+        .includes(search.toLowerCase());
 
-    const price =
-      c.payment === "Free"
-        ? 0
-        : Number(String(c.payment).replace(/[^\d]/g, "")) || 0;
+      const price =
+        c.payment === "Free"
+          ? 0
+          : Number(String(c.payment).replace(/[^\d]/g, "")) || 0;
 
-    const courseRating = Number(c.rating) || 0;
+      const courseRating = Number(c.rating) || 0;
 
-    if (!hasFilter) return matchesSearch;
+      if (!hasFilter) return matchesSearch;
 
-    return (
-      matchesSearch &&
-      (minPrice === "" || price >= Number(minPrice)) &&
-      (maxPrice === "" || price <= Number(maxPrice)) &&
-      (rating === "" || courseRating >= Number(rating)) &&
-      (payment === "" || c.payment === payment)
-    );
-  });
+      return (
+        matchesSearch &&
+        (minPrice === "" || price >= Number(minPrice)) &&
+        (maxPrice === "" || price <= Number(maxPrice)) &&
+        (rating === "" || courseRating >= Number(rating)) &&
+        (payment === "" || c.payment === payment) &&
+        (category === "" ||
+          c.type.toLowerCase() === category.toLowerCase())
+      );
+    })
+    .sort((a, b) => {
+      const priceA =
+        a.payment === "Free"
+          ? 0
+          : Number(String(a.payment).replace(/[^\d]/g, "")) || 0;
+
+      const priceB =
+        b.payment === "Free"
+          ? 0
+          : Number(String(b.payment).replace(/[^\d]/g, "")) || 0;
+
+      const ratingA = Number(a.rating) || 0;
+      const ratingB = Number(b.rating) || 0;
+
+      let result = 0;
+
+      if (rating !== "") {
+        result = ratingA - ratingB;
+
+        if (result === 0) {
+          result = priceA - priceB;
+        }
+      } else {
+        result = priceA - priceB;
+      }
+
+      if (orderBy === "") return 0;
+
+      return orderBy === "asc" ? result : -result;
+    });
 
   const indexOfLast = currentPage * coursesPerPage;
   const indexOfFirst = indexOfLast - coursesPerPage;
-  const currentCourses = filteredCourses.slice(indexOfFirst, indexOfLast);
 
-  const totalPages = Math.ceil(filteredCourses.length / coursesPerPage);
+  const currentCourses = filteredCourses.slice(
+    indexOfFirst,
+    indexOfLast
+  );
+
+  const totalPages = Math.ceil(
+    filteredCourses.length / coursesPerPage
+  );
 
   const exportToExcel = () => {
-    const dataToExport = currentCourses.map((c) => ({
-      "Course Name": c.name,
-      "Course Code": c.code,
-      "Type": c.type,
-      "Teacher": c.teacher,
-      "Duration": c.duration,
-      "Payment": c.payment,
-      "Rating": c.rating
-    }));
+    const dataToExport = filteredCourses.map((course) => {
+      return {
+        "Course Name": course.name,
+        "Course Code": course.code,
+        Type: course.type,
+        Teacher: course.teacher,
+        Duration: course.duration,
+        Payment: course.payment,
+        Rating: course.rating
+      };
+    });
 
     const worksheet = XLSX.utils.json_to_sheet(dataToExport);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Courses");
 
-    const excelBuffer = XLSX.write(workbook, {
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      "Courses"
+    );
+
+    const excelFile = XLSX.write(workbook, {
       bookType: "xlsx",
       type: "array"
     });
 
-    const blob = new Blob([excelBuffer], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    const blob = new Blob([excelFile], {
+      type:
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     });
 
     saveAs(blob, "Courses.xlsx");
@@ -116,10 +179,18 @@ function Course() {
     formData.append("file", file);
 
     try {
-      const res = await axios.post("http://localhost:5000/import-courses", formData);
+      const res = await axios.post(
+        "http://localhost:5000/import-courses",
+        formData
+      );
+
       if (res.status === 200) {
-        alert("File uploaded successfully");
-        navigate("/imported-data");
+        alert(
+          `${res.data.inserted} courses imported successfully\n${res.data.duplicates} duplicate courses skipped\n${res.data.skipped} invalid price courses skipped`
+        );
+
+        fetchCourses();
+        setCurrentPage(1);
       }
     } catch (err) {
       console.log(err);
@@ -136,10 +207,22 @@ function Course() {
 
         <div className="right-section">
           <div className="course-actions">
-            <button onClick={() => navigate("/add-course")}>Add Course</button>
-            <button onClick={() => setShowFilter(!showFilter)}>Filter</button>
-            <button onClick={handleImportClick}>Import</button>
-            <button onClick={exportToExcel}>Export</button>
+            <button onClick={() => navigate("/add-course")}>
+              Add Course
+            </button>
+
+            <button onClick={() => setShowFilter(!showFilter)}>
+              Filter
+            </button>
+
+            <button onClick={handleImportClick}>
+              Import
+            </button>
+
+            <button onClick={exportToExcel}>
+              Export
+            </button>
+
             <input
               id="fileInput"
               type="file"
@@ -155,37 +238,69 @@ function Course() {
                 type="number"
                 placeholder="Min Price"
                 value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
+                onChange={(e) =>
+                  setMinPrice(e.target.value)
+                }
               />
+
               <input
                 type="number"
                 placeholder="Max Price"
                 value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
+                onChange={(e) =>
+                  setMaxPrice(e.target.value)
+                }
               />
+
               <input
                 type="number"
                 placeholder="Rating"
                 value={rating}
-                onChange={(e) => setRating(e.target.value)}
+                onChange={(e) =>
+                  setRating(e.target.value)
+                }
               />
+
               <select
-                value={payment}
-                onChange={(e) => setPayment(e.target.value)}
+                value={category}
+                onChange={(e) =>
+                  setCategory(e.target.value)
+                }
               >
-                <option value="">All</option>
-                <option value="Free">Free</option>
-                <option value="₹999">₹999</option>
-                <option value="₹1999">₹1999</option>
-                <option value="₹4999">₹4999</option>
-                <option value="₹9999">₹9999</option>
+                <option value="">All Categories</option>
+                <option value="Programming">
+                  Programming
+                </option>
+                <option value="Web Dev">
+                  Web Dev
+                </option>
+                <option value="AI/ML">
+                  AI/ML
+                </option>
+                <option value="Cyber Security">
+                  Cyber Security
+                </option>
               </select>
+
+              <select
+                value={orderBy}
+                onChange={(e) =>
+                  setOrderBy(e.target.value)
+                }
+              >
+                <option value="">Sort By</option>
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+              </select>
+
               <button
                 onClick={() => {
                   setMinPrice("");
                   setMaxPrice("");
                   setRating("");
                   setPayment("");
+                  setCategory("");
+                  setOrderBy("");
                 }}
               >
                 Clear
@@ -195,16 +310,8 @@ function Course() {
         </div>
       </div>
 
-
       <div className="main-layout">
-        <div className="sidebar">
-          <ul>
-            <li onClick={() => navigate("/home")}>Dashboard</li>
-            <li onClick={() => navigate("/courses")}>Courses</li>
-            <li onClick={() => navigate("/imported-data")}>Imported Courses</li>
-          </ul>
-        </div>
-
+        <Sidebar />
 
         <div className="content">
           <input
@@ -222,34 +329,59 @@ function Course() {
             <p>No courses found</p>
           ) : (
             <>
-              <div className="course-grid">
-                {currentCourses.map((c) => (
-                  <div key={c.id} className="course-card">
-                    <h3>{c.name}</h3>
-                    <p><b>Code:</b> {c.code}</p>
-                    <p><b>Type:</b> {c.type}</p>
-                    <p><b>Teacher:</b> {c.teacher}</p>
-                    <p><b>Duration:</b> {c.duration}</p>
-                    <p><b>Payment:</b> {c.payment}</p>
-                    <p><b>Rating:</b> {c.rating || 0} / 5</p>
+              <div className="course-table-container">
+                <table className="course-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Course Name</th>
+                      <th>Course Code</th>
+                      <th>Type</th>
+                      <th>Teacher</th>
+                      <th>Duration</th>
+                      <th>Payment</th>
+                      <th>Rating</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
 
-                    <div className="stars">
-                      {[1,2,3,4,5].map((star) => (
-                        <span
-                          key={star}
-                          className={star <= (c.rating || 0) ? "star active" : "star"}
-                        >
-                          ★
-                        </span>
-                      ))}
-                    </div>
+                  <tbody>
+                    {currentCourses.map((c) => (
+                      <tr key={c.id}>
+                        <td>{c.id}</td>
+                        <td>{c.name}</td>
+                        <td>{c.code}</td>
+                        <td>{c.type}</td>
+                        <td>{c.teacher}</td>
+                        <td>{c.duration}</td>
+                        <td>{c.payment}</td>
+                        <td>{c.rating || 0}</td>
 
-                    <div className="card-actions">
-                      <button onClick={() => navigate(`/edit-course/${c.id}`)}>Edit</button>
-                      <button onClick={() => handleDelete(c.id)}>Delete</button>
-                    </div>
-                  </div>
-                ))}
+                        <td>
+                          <div className="table-actions">
+                            <button
+                              className="edit-btn"
+                              onClick={() =>
+                                navigate(`/edit-course/${c.id}`)
+                              }
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              className="delete-btn"
+                              onClick={() =>
+                                handleDelete(c.id)
+                              }
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
               {totalPages > 1 && (
@@ -257,8 +389,14 @@ function Course() {
                   {[...Array(totalPages)].map((_, i) => (
                     <button
                       key={i}
-                      className={currentPage === i + 1 ? "active-page" : ""}
-                      onClick={() => setCurrentPage(i + 1)}
+                      className={
+                        currentPage === i + 1
+                          ? "active-page"
+                          : ""
+                      }
+                      onClick={() =>
+                        setCurrentPage(i + 1)
+                      }
                     >
                       {i + 1}
                     </button>
@@ -273,4 +411,4 @@ function Course() {
   );
 }
 
-export default Course;
+export default Course;  
